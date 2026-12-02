@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Individual report</p><h1>{{ student.name }}</h1></div><a class="button" href="{{ url_for('index') }}">Back</a></header>
+<section class="report-grid">
+  <article class="report-summary">
+    <h2>Academic Summary</h2>
+    <dl>
+      <div><dt>Student ID</dt><dd>{{ student.student_id }}</dd></div>
+      <div><dt>Class</dt><dd>{{ student.class_name or '-' }}</dd></div>
+      <div><dt>Attendance</dt><dd>{{ '%.1f'|format(student.attendance) }}%</dd></div>
+      <div><dt>Total</dt><dd>{{ '%.1f'|format(student.total) }}/500</dd></div>
+      <div><dt>Percentage</dt><dd>{{ '%.1f'|format(student.percentage) }}%</dd></div>
+      <div><dt>Grade</dt><dd>{{ student.grade }}</dd></div>
+      <div><dt>Status</dt><dd>{{ student.status }}</dd></div>
+    </dl>
+  </article>
+  <article class="report-chart">
+    <h2>Subject marks</h2>
+    {% for label, marks in subject_marks %}<div class="mark-row"><span>{{ label }}</span><div class="mark-bar"><i style="width:{{ marks }}%"></i></div><strong>{{ '%.1f'|format(marks) }}</strong></div>{% endfor %}
+  </article>
+</section>
+{% endblock %}

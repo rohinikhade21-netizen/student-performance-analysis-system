@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Student records</p><h1>{{ 'Edit Student' if student else 'Add Student' }}</h1></div><a class="button" href="{{ url_for('index') }}">Back</a></header>
+<section class="form-card">
+  <form method="post">
+    <div class="form-grid">
+      <label>Student ID<input name="student_id" value="{{ student.student_id if student else '' }}" required></label>
+      <label>Full name<input name="name" value="{{ student.name if student else '' }}" required></label>
+      <label>Gender<select name="gender"><option value="">Select</option>{% for gender in ['Female','Male','Other','Prefer not to say'] %}<option {% if student and student.gender == gender %}selected{% endif %}>{{ gender }}</option>{% endfor %}</select></label>
+      <label>Class<input name="class_name" value="{{ student.class_name if student else '' }}" placeholder="Example: 10-A"></label>
+      <label>Email<input type="email" name="email" value="{{ student.email if student else '' }}"></label>
+      <label>Attendance (%)<input type="number" min="0" max="100" step="0.1" name="attendance" value="{{ student.attendance if student else 0 }}" required></label>
+      {% for subject, label in subjects.items() %}
+      <label>{{ label }} marks<input type="number" min="0" max="100" step="0.1" name="{{ subject }}" value="{{ student[subject] if student else 0 }}" required></label>
+      {% endfor %}
+    </div>
+    <button class="button primary" type="submit">Save student</button>
+  </form>
+</section>
+{% endblock %}

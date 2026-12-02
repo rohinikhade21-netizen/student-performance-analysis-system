@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{{ url_for('index') }}">SPAS</a>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Dashboard</a>
+      <a href="{{ url_for('new_student') }}">Add student</a>
+      <a href="{{ url_for('import_records') }}">Import</a>
+      <a href="{{ url_for('export_records') }}">Export Excel</a>
+    </div>
+  </nav>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    <header class="page-header">
+      <div><p class="eyebrow">Academic dashboard</p><h1>Student Performance</h1></div>
+      <a class="button primary" href="{{ url_for('new_student') }}">+ Add Student</a>
+    </header>
+
+    <section class="stats">
+      <article><span>Students</span><strong>{{ summary.students }}</strong></article>
+      <article><span>Average score</span><strong>{{ '%.1f'|format(summary.average) }}%</strong></article>
+      <article><span>Average attendance</span><strong>{{ '%.1f'|format(summary.average_attendance) }}%</strong></article>
+      <article><span>Students passed</span><strong>{{ summary.passed }}</strong></article>
+    </section>
+
+    <form class="filters" method="get">
+      <input name="q" value="{{ query }}" placeholder="Search ID, name, or email">
+      <select name="class" aria-label="Filter by class">
+        <option value="">All classes</option>
+        {% for class_name in classes %}<option value="{{ class_name }}" {% if class_name == class_filter %}selected{% endif %}>{{ class_name }}</option>{% endfor %}
+      </select>
+      <button class="button" type="submit">Filter</button>
+    </form>
+
+    <section class="chart-grid">
+      <article><h2>Marks by subject</h2><img src="{{ url_for('static', filename='charts/subject_averages.png') }}" alt="Average marks by subject"></article>
+      <article><h2>Percentage distribution</h2><img src="{{ url_for('static', filename='charts/percentage_distribution.png') }}" alt="Percentage distribution"></article>
+    </section>
+
+    <section class="table-card">
+      <h2>Student records</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Attendance</th><th>Total</th><th>Percentage</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for student in students %}
+            <tr>
+              <td>{{ student.student_id }}</td><td><strong>{{ student.name }}</strong></td><td>{{ student.class_name or '-' }}</td>
+              <td>{{ '%.1f'|format(student.attendance) }}%</td><td>{{ '%.1f'|format(student.total) }}/500</td>
+              <td>{{ '%.1f'|format(student.percentage) }}%</td><td><span class="grade">{{ student.grade }}</span></td>
+              <td><span class="status {{ student.status|lower }}">{{ student.status }}</span></td>
+              <td class="actions">
+                <a href="{{ url_for('student_report', student_pk=student.id) }}">Report</a>
+                <a href="{{ url_for('edit_student', student_pk=student.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_student', student_pk=student.id) }}" onsubmit="return confirm('Delete this student?')">
+                  <button type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="9" class="empty">No student records found.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

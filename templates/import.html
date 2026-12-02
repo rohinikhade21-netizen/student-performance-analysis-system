@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Bulk records</p><h1>Import Students</h1></div><a class="button" href="{{ url_for('index') }}">Back</a></header>
+<section class="form-card">
+  <p>Upload a CSV or Excel file containing student ID, name, class, attendance, and the five subject mark columns.</p>
+  <pre>student_id,name,class_name,attendance,mathematics,science,english,social_studies,computer_science</pre>
+  <form method="post" enctype="multipart/form-data">
+    <label class="file-label">Choose file<input type="file" name="file" accept=".csv,.xlsx,.xls" required></label>
+    <button class="button primary" type="submit">Import records</button>
+  </form>
+</section>
+{% endblock %}
